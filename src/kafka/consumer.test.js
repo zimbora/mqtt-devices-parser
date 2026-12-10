@@ -133,6 +133,31 @@ describe('Kafka consumer recovery', () => {
     expect(consumer.disconnect).toHaveBeenCalledTimes(1);
   });
 
+  it('starts only after a concurrent stop has disconnected', async () => {
+    await kafkaConsumer.start();
+    let finishDisconnect;
+    consumer.disconnect.mockImplementationOnce(() => new Promise(resolve => { finishDisconnect = resolve; }));
+    const stop = kafkaConsumer.stop();
+    await Promise.resolve();
+    const start = kafkaConsumer.start();
+    expect(consumer.run).toHaveBeenCalledTimes(1);
+    finishDisconnect();
+    await Promise.all([stop, start]);
+    expect(consumer.run).toHaveBeenCalledTimes(2);
+    expect(kafkaConsumer.isRunning()).toBe(true);
+  });
+
+  it('stops and clears the consumer when reinitialized as disabled', async () => {
+    await kafkaConsumer.start();
+    crash({ payload: { error: connectionError(), restart: false } });
+    await kafkaConsumer.init({ kafka: { enabled: false } }, []);
+    await jest.advanceTimersByTimeAsync(10000);
+    await kafkaConsumer.start();
+    expect(consumer.disconnect).toHaveBeenCalledTimes(1);
+    expect(consumer.run).toHaveBeenCalledTimes(1);
+    expect(kafkaConsumer.isRunning()).toBe(false);
+  });
+
   it('does not start without topics', async () => {
     await kafkaConsumer.init(config, []);
     await kafkaConsumer.start();

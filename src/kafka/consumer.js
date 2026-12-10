@@ -8,6 +8,7 @@ var running = false;
 var topics = [];
 var retryTimer = null;
 var starting = null;
+var stopping = null;
 const retryDelay = 5000;
 
 const isRetriable = error => {
@@ -96,6 +97,9 @@ var self = module.exports = {
 
     return new Promise(async (resolve, reject) => {
       try {
+        if (consumer) await self.stop();
+        consumer = null;
+        topics = [];
         if (!config.kafka.enabled) {
           logger.info("consumer is disabled");
           return resolve();
@@ -168,8 +172,9 @@ var self = module.exports = {
           }
         });
 
+        const initializedConsumer = consumer;
         consumer.on(consumer.events.CRASH, ({ payload }) => {
-          if (!running) return;
+          if (!running || consumer !== initializedConsumer) return;
           if (isRetriable(payload.error)) {
             logger.error("Kafka consumer crashed; retrying:", payload.error);
             scheduleRetry();
@@ -195,6 +200,7 @@ var self = module.exports = {
   },
 
   start: async () => {
+    if (stopping) await stopping;
     if (!consumer || running || topics.length === 0) {
       return;
     }
@@ -214,22 +220,24 @@ var self = module.exports = {
   },
 
   stop: async () => {
-    if (!consumer) {
-      return;
-    }
+    if (stopping) return stopping;
+    if (!consumer) return;
 
-    try {
-      logger.info("Stopping consumer...");
-      running = false;
-      clearTimeout(retryTimer);
-      retryTimer = null;
-      if (starting) await starting;
-      await consumer.stop();
-      await consumer.disconnect();
-      logger.info("consumer stopped successfully");
-    } catch (error) {
-      logger.error("Error stopping consumer:", error);
-    }
+    stopping = (async () => {
+      try {
+        logger.info("Stopping consumer...");
+        running = false;
+        clearTimeout(retryTimer);
+        retryTimer = null;
+        if (starting) await starting;
+        await consumer.stop();
+        await consumer.disconnect();
+        logger.info("consumer stopped successfully");
+      } catch (error) {
+        logger.error("Error stopping consumer:", error);
+      }
+    })().finally(() => { stopping = null; });
+    return stopping;
   },
 
   isRunning: () => {
