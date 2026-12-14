@@ -1,4 +1,4 @@
-const logger = require('./logger');
+const logger = require('../src/logger');
 
 describe('logger', () => {
   it('supports labeled device loggers', () => {

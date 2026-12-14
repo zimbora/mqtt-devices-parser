@@ -1,4 +1,4 @@
-const parser = require('../aux/parser');
+const parser = require('../../src/aux/parser');
 
 // Mock global dependencies
 global.$ = {
@@ -30,6 +30,7 @@ global.$ = {
     updateLocalTopic: jest.fn(),
     setSynchedTopic: jest.fn(),
     updateRemoteTopic: jest.fn(),
+    addMqttLog: jest.fn(),
     getAssociatedDevice: jest.fn(),
     addMqttMsgLog: jest.fn()
   },
@@ -40,7 +41,8 @@ global.$ = {
   },
   db_sensor: {
     getByRef: jest.fn(),
-    insert: jest.fn()
+    insert: jest.fn(),
+    update: jest.fn()
   },
   db_actuator: {
     update: jest.fn(),
@@ -83,7 +85,7 @@ global.BASE_DIR = '/mock/base/dir';
 
 // Mock require for project modules
 jest.mock('fs');
-jest.mock('../logger', () => {
+jest.mock('../../src/logger', () => {
   const logger = {
     child: jest.fn(() => logger),
     info: jest.fn(),
@@ -93,8 +95,8 @@ jest.mock('../logger', () => {
   return logger;
 });
 
-const device = require('./device');
-const logger = require('../logger');
+const device = require('../../src/device/device');
+const logger = require('../../src/logger');
 
 describe('Device Module', () => {
   beforeEach(() => {
@@ -502,6 +504,99 @@ describe('Device Module', () => {
       await device.triggerFota();
 
       expect($.db_fota.getUpdatable).toHaveBeenCalledWith('dev');
+    });
+  });
+
+  describe('additional helper coverage', () => {
+    it('triggers FOTA updates for updatable devices', async () => {
+      $.db_fota.getUpdatable.mockResolvedValue([{
+        id: 1, project_id: 7, firmware_id: 9, uid: 'uid:1', nAttempts: 0,
+        version: '1.0.0', app_version: '1.0.0'
+      }]);
+      $.db_firmware.getById.mockResolvedValue({
+        model_id: 3, filename: 'firmware.bin', token: 'token', version: '2.0.0', app_version: '2.0.0'
+      });
+      $.db_project.getById.mockResolvedValue({ name: 'project-a' });
+      $.db_model.getById.mockResolvedValue({ name: 'sensor' });
+
+      await device.triggerFota('prod');
+
+      expect($.mqtt_client.publish).toHaveBeenCalledWith(
+        'project-a/uid:1/fw/fota/update/set',
+        expect.stringContaining('firmware.bin'),
+        { qos: 1, retain: false }
+      );
+      expect($.db_fota.update).toHaveBeenCalledWith(1, { nAttempts: 1 });
+      expect($.db_fota.newLog).toHaveBeenCalled();
+    });
+
+    it('triggers sniffer FOTA updates through the associated gateway', async () => {
+      $.db_fota.getUpdatable.mockResolvedValue([{
+        id: 2, project_id: 7, firmware_id: 10, uid: 'sniffer:1', nAttempts: 0,
+        version: '1.0.0', app_version: '1.0.0'
+      }]);
+      $.db_firmware.getById.mockResolvedValue({
+        model_id: 4, filename: 'sniffer.bin', token: 'token', version: '2.0.0', app_version: '2.0.0'
+      });
+      $.db_project.getById.mockResolvedValue({ name: 'gateway-project' });
+      $.db_model.getById.mockResolvedValue({ name: 'sniffer' });
+      $.db_device.getAssociatedDevice.mockResolvedValue(99);
+      $.db_device.getById.mockResolvedValue({
+        id: 99, uid: 'gateway:1', project_id: 8, app_version: '2.0.0'
+      });
+
+      await device.triggerFota('dev');
+
+      expect($.mqtt_client.publish).toHaveBeenCalledWith(
+        'gateway-project/gateway:1/app/sniffer/sniffer:1/fota/update/set',
+        expect.any(String),
+        { qos: 1, retain: false }
+      );
+    });
+
+    it('updates sensors and actuators through helper methods', async () => {
+      $.db_device.getSensorsByRef.mockResolvedValue([
+        { id: 10, type: 'json', property: 'temperature' },
+        { id: 11, type: 'number' }
+      ]);
+      $.db_device.getActuatorsByRef.mockResolvedValue([
+        { id: 20, type: 'json', property: 'state' },
+        { id: 21, type: 'number' }
+      ]);
+
+      await device.updateSensor({ id: 1 }, 'temperature', { temperature: 22, v: 22 });
+      await device.updateActuator({ id: 1 }, 'relay', { state: true, value: true });
+      await device.updateActuator({ id: 1 }, 'relay', null);
+
+      expect($.db_sensor.update).toHaveBeenCalled();
+      expect($.db_sensor.insert).toHaveBeenCalled();
+      expect($.db_actuator.update).toHaveBeenCalled();
+      expect($.db_actuator.insert).toHaveBeenCalled();
+    });
+
+    it('handles MQTT topic acknowledgements and writes', async () => {
+      $.db_device.updateLocalTopic.mockResolvedValue();
+      $.db_device.updateRemoteTopic.mockResolvedValue();
+      $.db_project.getById.mockResolvedValue({ name: 'project-a' });
+      const dbTopic = { id: 5, localData: { value: 'on' }, remoteData: 'on', synch: true };
+
+      await device.handleMqttTopic({ id: 1 }, dbTopic, '', true);
+      await device.handleMqttTopic({ id: 1 }, dbTopic, 'off', true);
+      await device.handleMqttTopic({ id: 1 }, dbTopic, 'on', false);
+
+      expect($.db_device.setSynchedTopic).toHaveBeenCalled();
+      expect($.db_device.updateLocalTopic).toHaveBeenCalled();
+      expect($.db_device.updateRemoteTopic).toHaveBeenCalled();
+      expect($.db_device.addMqttLog).toHaveBeenCalled();
+    });
+
+    it('handles FOTA success and error callbacks', async () => {
+      await device.handleFotaSuccess(1);
+      await device.handleFotaError(1, 'download failed');
+
+      expect($.db_fota.update).toHaveBeenCalledWith(1, { nAttempts: 0, fUpdate: 0 });
+      expect($.db_fota.updateLog).toHaveBeenCalledWith(1, { success: 1 });
+      expect($.db_fota.updateLog).toHaveBeenCalledWith(1, { error: 'download failed' });
     });
   });
 });
