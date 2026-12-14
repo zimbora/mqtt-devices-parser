@@ -3,7 +3,7 @@ const path = require('path');
 const { DataTypes } = require('sequelize');
 
 describe('model index names', () => {
-  it('gives every declared unique index an explicit stable name', () => {
+  it('declares indexes with explicit stable names in model options', () => {
     const modelsDirectory = path.join(__dirname, '../models');
     const definitions = {};
     const sequelize = {
@@ -17,25 +17,18 @@ describe('model index names', () => {
       .forEach(file => require(path.join(modelsDirectory, file))(sequelize, DataTypes));
 
     const indexes = Object.entries(definitions).flatMap(([tableName, definition]) => {
-      const uniqueAttributes = Object.entries(definition.attributes)
-        .filter(([, attribute]) => attribute.unique)
-        .map(([column, attribute]) => ({
-          tableName,
-          column,
-          name: attribute.unique
-        }));
-      const declaredIndexes = (definition.options.indexes || [])
-        .map(index => ({ tableName, name: index.name }));
-      return [...uniqueAttributes, ...declaredIndexes];
+      expect(Object.values(definition.attributes).some(attribute => attribute.unique))
+        .toBe(false);
+      return (definition.options.indexes || [])
+        .map(index => ({ tableName, ...index }));
     });
 
     expect(indexes.length).toBeGreaterThan(0);
-    indexes.forEach(({ tableName, column, name }) => {
+    indexes.forEach(({ tableName, fields, name }) => {
       expect(typeof name).toBe('string');
-      expect(name).toMatch(/^[a-z0-9_]+$/);
-      if (column) {
-        expect(name).toBe(`${tableName}_${column}_unique`);
-      }
+      expect(name).toMatch(/^[a-z0-9_]+_idx$/);
+      expect(fields).toHaveLength(1);
+      expect(name).toBe(`${tableName}_${fields.join('_')}_idx`);
     });
   });
 });

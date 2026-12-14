@@ -9,8 +9,7 @@ module.exports = (sequelize,DataTypes)=>{
 			}
 		},
 		nick: {
-			type: DataTypes.STRING(64),
-			unique: 'clients_nick_unique'
+			type: DataTypes.STRING(64)
 		},
 		token: {
 			type: DataTypes.STRING,
@@ -40,6 +39,13 @@ module.exports = (sequelize,DataTypes)=>{
 	},
 	{
 		tableName: 'clients',
-		freezeTableName: true
+		freezeTableName: true,
+		indexes: [
+			{
+				name: 'clients_nick_idx',
+				fields: ['nick'],
+				unique: true
+			}
+		]
 	})
 }

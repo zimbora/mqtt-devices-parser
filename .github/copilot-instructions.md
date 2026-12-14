@@ -6,7 +6,7 @@
 
 ## Database Models
 
-- Give every declared index an explicit, stable name in the format `<table>_<column>_unique` or `<table>_<columns>_index`; do not rely on Sequelize or the database to generate index names.
+- Declare model indexes in the Sequelize model `indexes` option, not with attribute-level `unique`/`index` flags. Give every index an explicit, stable `<table>_<columns>_idx` name, list its fields in `fields`, and set `unique: true` on the index when needed. Do not rely on Sequelize or the database to generate index names.
 
 ## Feature and Fix Requests
 
