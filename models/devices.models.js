@@ -2,8 +2,7 @@
 module.exports = (sequelize,DataTypes)=>{
 	return sequelize.define("devices", {
 		uid: {
-			type: DataTypes.STRING,
-			unique: true
+			type: DataTypes.STRING
 		},
 		name: {
 			type: DataTypes.STRING,
@@ -91,6 +90,13 @@ module.exports = (sequelize,DataTypes)=>{
 	},
 	{
 		tableName: 'devices',
-		freezeTableName: true
+		freezeTableName: true,
+		indexes: [
+			{
+				name: 'devices_uid_idx',
+				fields: ['uid'],
+				unique: true
+			}
+		]
 	})
 }

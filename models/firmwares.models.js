@@ -7,8 +7,7 @@ module.exports = (sequelize,DataTypes)=>{
 		},
 		originalname: {
 			type: DataTypes.STRING,
-			allowNull: true,
-			unique: true
+			allowNull: true
 		},
 		version: {
 			type: DataTypes.STRING,
@@ -43,6 +42,13 @@ module.exports = (sequelize,DataTypes)=>{
 	},
 	{
 		tableName: 'firmwares',
-		freezeTableName: true
+		freezeTableName: true,
+		indexes: [
+			{
+				name: 'firmwares_originalname_idx',
+				fields: ['originalname'],
+				unique: true
+			}
+		]
 	})
 }

@@ -13,6 +13,14 @@ module.exports = (sequelize,DataTypes)=>{
 			type: DataTypes.INTEGER,
 			allowNull: false
 		},
+		model_id: {
+			type: DataTypes.INTEGER,
+			allowNull: false,
+			references: {
+				model: 'models',
+				key: 'id'
+			}
+		},
 		project_id: {
 			type: DataTypes.INTEGER,
 			allowNull: false

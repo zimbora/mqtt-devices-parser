@@ -3,7 +3,6 @@ module.exports = (sequelize,DataTypes)=>{
 	return sequelize.define("models", {
 		name: {
 			type: DataTypes.STRING,
-			unique: true
 		},
 		description: {
 			type: DataTypes.STRING
@@ -39,6 +38,13 @@ module.exports = (sequelize,DataTypes)=>{
 	},
 	{
 		tableName: 'models',
-		freezeTableName: true
+		freezeTableName: true,
+		indexes: [
+			{
+				name: 'models_name_idx',
+				fields: ['name'],
+				unique: true
+			}
+		]
 	})
 }

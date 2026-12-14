@@ -2,8 +2,7 @@
 module.exports = (sequelize,DataTypes)=>{
 	return sequelize.define("users", {
 		type: {
-			type: DataTypes.STRING(32),
-			unique: true
+			type: DataTypes.STRING(32)
 		},
 		password: {
 			type: DataTypes.STRING
@@ -14,6 +13,13 @@ module.exports = (sequelize,DataTypes)=>{
 	},
 	{
 		tableName: 'users',
-		freezeTableName: true
+		freezeTableName: true,
+		indexes: [
+			{
+				name: 'users_type_idx',
+				fields: ['type'],
+				unique: true
+			}
+		]
 	})
 }
