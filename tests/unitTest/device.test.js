@@ -12,7 +12,7 @@ $.db_device = require(__dirname+ path+'/src/db/device');
 $.db_model = require(__dirname+ path+'/src/db/model');
 $.db_firmware = require(__dirname+ path+'/src/db/firmware');
 
-var projectsPath = __dirname+'/../projects';
+var projectsPath = __dirname+'/../../src/projects';
 var projects = [];
 
 let topics_rtls_linux = [

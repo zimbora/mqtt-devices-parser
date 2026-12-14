@@ -326,9 +326,16 @@ var self = module.exports = {
 
 		let db_columns = $.models.get(table);
 		if(db_columns == null){
-			resolve();
-			//return reject(`columns not found for table ${table}`);
+			return resolve();
 		}
+
+		let data = null;
+		try {
+			data = JSON.parse(payload);
+		} catch(e) {
+			data = payload;
+		}
+		let obj = { updatedAt: moment().utc().format('YYYY-MM-DD HH:mm:ss') };
 
 		$.db.delete(table,{id:0})
 		let index = topic.indexOf("/");

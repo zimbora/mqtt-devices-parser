@@ -8,13 +8,19 @@ module.exports = {
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
+  coverageThreshold: {
+    global: {
+      statements: 80,
+      lines: 80
+    }
+  },
   testMatch: [
     '**/__tests__/**/*.js',
     '**/?(*.)+(spec|test).js'
   ],
   testPathIgnorePatterns: [
     '/node_modules/',
-    '/src/unitTest/'
+    '/tests/unitTest/'
   ],
   clearMocks: true,
   resetMocks: true,

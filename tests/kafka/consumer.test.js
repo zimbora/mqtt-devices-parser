@@ -3,7 +3,7 @@ jest.mock('kafkajs', () => ({
   logLevel: { INFO: 1 }
 }));
 
-jest.mock('../logger', () => {
+jest.mock('../../src/logger', () => {
   const logger = {
     child: jest.fn(() => logger),
     info: jest.fn(),
@@ -15,7 +15,7 @@ jest.mock('../logger', () => {
 });
 
 const { Kafka } = require('kafkajs');
-const kafkaConsumer = require('./consumer');
+const kafkaConsumer = require('../../src/kafka/consumer');
 
 describe('Kafka consumer recovery', () => {
   let consumer;

@@ -380,7 +380,7 @@ var self = module.exports = {
     });
   },
 
-  getDataFromDeviceId : async (table,deviceId)=>{
+  getDataFromDeviceId : async (table,deviceId,field='*')=>{
 
     return new Promise((resolve,reject) => {
 

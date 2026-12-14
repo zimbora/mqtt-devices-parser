@@ -199,7 +199,7 @@ var self = module.exports = {
 
     const devices = await $.db_fota.getUpdatable(release);
 
-    if(!devices || !!devices?.length)
+    if(!devices || devices.length === 0)
       return;
 
     const batchSize = 10;
@@ -225,11 +225,11 @@ var self = module.exports = {
             if(gw == null) return;
 
             const gwProject = await $.db_project.getById(gw?.project_id);
-            const gwProjectName = project?.name;
+            const gwProjectName = gwProject?.name;
 
             let mqtt_prefix = `${gwProjectName}/${gw?.uid}`;
             if (semver.gt(gw.app_version, "1.0.5"))
-              topic = mqtt_prefix+`/app/sniffer/${sniffer.uid}/fota/update/set`;
+              topic = mqtt_prefix+`/app/sniffer/${device.uid}/fota/update/set`;
             else // deprecate it as soon as all gws are updated
               topic = mqtt_prefix+`/app/sniffer/fota/update/set`;
           }
@@ -295,7 +295,7 @@ var self = module.exports = {
         if (typeof object === 'object') {
           value = object?.value || object?.v;
           error = object?.error || object?.e;
-          remoteUnixTs = object?.timestamp || objects?.ts;
+          remoteUnixTs = object?.timestamp || object?.ts;
         }else{
           value = payload;
         }
