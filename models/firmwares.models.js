@@ -8,7 +8,7 @@ module.exports = (sequelize,DataTypes)=>{
 		originalname: {
 			type: DataTypes.STRING,
 			allowNull: true,
-			unique: true
+			unique: 'firmwares_originalname_unique'
 		},
 		version: {
 			type: DataTypes.STRING,

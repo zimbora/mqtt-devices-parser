@@ -2,7 +2,7 @@ module.exports = (sequelize,DataTypes)=>{
 	return sequelize.define("fota", {
 		device_id: {
 			type: DataTypes.INTEGER,
-			unique: true,
+			unique: 'fota_device_id_unique',
 		},
 		model_id: {
 			type: DataTypes.INTEGER,

@@ -3,7 +3,7 @@ module.exports = (sequelize,DataTypes)=>{
 	return sequelize.define("projects", {
 		name: {
 			type: DataTypes.STRING,
-			unique: true
+			unique: 'projects_name_unique'
 		},
 		description: {
 			type: DataTypes.STRING

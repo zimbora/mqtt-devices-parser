@@ -10,7 +10,7 @@ module.exports = (sequelize,DataTypes)=>{
 		},
 		nick: {
 			type: DataTypes.STRING(64),
-			unique: true
+			unique: 'clients_nick_unique'
 		},
 		token: {
 			type: DataTypes.STRING,
