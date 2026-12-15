@@ -16,6 +16,10 @@
   parser.init(config,projects);
   ```
 
+## Templates
+
+Template records are associated with a model through the required `model_id` field, which references the `id` of a record in the `models` table.
+
 ## Examples
   check example path to see how to use this module
 
