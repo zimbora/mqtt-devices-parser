@@ -20,6 +20,21 @@
 
 Template records are associated with a model through the required `model_id` field, which references the `id` of a record in the `models` table.
 
+## Backing Up a Database Table
+
+The `scripts/backup-table.sh` script dumps one MySQL table and compresses the SQL output. Run it in an environment that has `mysqldump` and `gzip` installed:
+
+```sh
+DB_HOST=db \
+DB_PORT=3306 \
+DB_NAME=mqtt-aedes \
+DB_USER=iot_inloc \
+DB_PWD='<database-password>' \
+sh scripts/backup-table.sh devices
+```
+
+Backups are written under `/backups/<table>/` by default. Override the root destination with `BACKUP_DIR` if needed. The script creates the new backup first and, only after it succeeds, removes older backups for that same table; backups of other tables are left untouched. The backup directory must be mounted on persistent storage, such as a named Docker volume mounted at `/backups`. For example, add `table_backups:/backups` to the service that runs the script and declare `table_backups:` in the Compose file's top-level `volumes` section. This repository does not enable or schedule backups automatically.
+
 ## Examples
   check example path to see how to use this module
 
