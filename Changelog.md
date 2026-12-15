@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.34
+	feat(models): associate templates with a required model_id
+	perf(models): declare explicitly named unique indexes
+	security: update dependencies to resolve reported vulnerabilities
+	test: enforce at least 80% statement and line coverage
+
 ## 1.0.33
 	feat(db): sensors supports readable option
 	feat(db): supports actuators, template actuators and logs actuators
