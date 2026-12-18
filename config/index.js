@@ -1,5 +1,4 @@
 module.exports = {
-  version : "0.0.0",
   dev : process.env.dev || "true",
   log : {
     level : process.env.LOG_LEVEL || "trace"
