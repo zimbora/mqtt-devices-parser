@@ -1,6 +1,7 @@
 # Changelog
 
-## 1.0.35 (unpublished)
+## 1.0.35
+	security: update semver (npm audit: ReDoS in range parsing)
 	feat(models): clients have a nullable email column
 		requires a migration on the consumer (mqtt-inloc/migrations); no data is lost
 	feat(models): templates have a boolean default column (default false) to flag the template applied to devices registered on the fly
