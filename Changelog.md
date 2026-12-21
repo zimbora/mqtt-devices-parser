@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.0.35 (unpublished)
+	feat(models): clients have a nullable email column
+		requires a migration on the consumer (mqtt-inloc/migrations); no data is lost
 	feat(models): templates have a boolean default column (default false) to flag the template applied to devices registered on the fly
 		requires a migration on the consumer (mqtt-inloc/migrations); no data is lost
 	remove(models): drop deprecated model_table, logs_table (models) and project_table, logs_table (projects) columns
