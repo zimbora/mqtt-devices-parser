@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.36
+	feat(models): templates have a boolean default column (default false) to flag the template applied to devices registered on the fly
+		requires a migration on the consumer (mqtt-inloc/migrations); no data is lost
+
 ## 1.0.35
 	remove(models): drop deprecated model_table, logs_table (models) and project_table, logs_table (projects) columns
 	remove(db): remove project.insert, model.insert and model.update

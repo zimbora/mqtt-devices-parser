@@ -20,6 +20,8 @@
 
 Template records are associated with a model through the required `model_id` field, which references the `id` of a record in the `models` table.
 
+The boolean `default` field (defaults to `false`) flags the template applied automatically to devices registered on the fly (for example sniffers). Existing databases need the `templates.default` column (`TINYINT(1) NOT NULL DEFAULT 0`) added by a migration before this version is deployed.
+
 ## Examples
   check example path to see how to use this module
 
