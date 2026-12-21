@@ -33,15 +33,12 @@ describe('database wrapper modules', () => {
     await expect(project.getById(1)).resolves.toEqual({ id: 1, value: 42, settings: '{"a":1}' });
     await expect(project.getByName('p')).resolves.toBeTruthy();
     await expect(project.getAll()).resolves.toBeTruthy();
-    await project.insert('p', 'pt', 'lt', { uidPrefix: 'dev-', uidLength: 10 });
     await expect(project.getSettings('p', 1)).resolves.toBe('{"a":1}');
     await project.updateSettings('p', '{}', 1);
 
     await expect(model.getById(1)).resolves.toBeTruthy();
     await expect(model.getByName('m')).resolves.toBeTruthy();
     await expect(model.getAll()).resolves.toBeTruthy();
-    await model.insert('m', 'mt', 'lt');
-    await model.update('m', 'mt', 'lt');
     await model.getSensorsByRef(1, 'r');
 
     await expect(firmware.getById(1)).resolves.toBeTruthy();
@@ -72,6 +69,18 @@ describe('database wrapper modules', () => {
     await fota.getDeviceLogs();
     await fota.newLog(1, { status: 'started' });
     await fota.updateLog(1, { status: 'done' });
+  });
+
+  test('model and project wrappers handle query failures', async () => {
+    const model = require('../../src/db/model');
+    const project = require('../../src/db/project');
+    $.db.queryRow.mockRejectedValue(new Error('db down'));
+
+    await expect(model.getByName('m')).resolves.toBeNull();
+    await expect(model.getById(1)).resolves.toBeNull();
+    await expect(model.getAll()).resolves.toBeNull();
+    await expect(model.getSensorsByRef(1, 'r')).resolves.toBeNull();
+    await expect(project.getSettings('p', 1)).rejects.toThrow('db down');
   });
 
   test('device wrapper methods cover common database operations', async () => {

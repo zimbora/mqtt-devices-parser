@@ -233,8 +233,6 @@ var self = module.exports = {
         where : { name: project?.name },
         defaults : {
           description : "firmware running on esp32",
-          project_table : project?.name,
-          logs_table : "logs_"+project?.name,
           uidPrefix : project?.uidPrefix,
           uidLength : project?.uidLength,
         },

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.35
+	remove(models): drop deprecated model_table, logs_table (models) and project_table, logs_table (projects) columns
+	remove(db): remove project.insert, model.insert and model.update
+		models and projects must now be created by migration/seed or dashboard
+	remove(models): insertProject no longer seeds project_table and logs_table
+
 ## 1.0.34
 	feat(models): associate templates with a required model_id
 	perf(models): declare explicitly named unique indexes
