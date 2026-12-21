@@ -21,12 +21,7 @@ var self = module.exports = {
           };
           _project[name].module = require(`${BASE_DIR}/projects/${name}/${name}.js`)
           _project[name].module?.init();
-          let projectOptions = config[name];
-          let row = await $.db_project.getByName(name);
-          
-          if(row == null)
-            $.db_project.insert(name,name,"logs_"+name,projectOptions);
-          
+        
           if(counter == projects.length-1)
             return resolve();
         })

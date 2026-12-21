@@ -7,14 +7,6 @@ module.exports = (sequelize,DataTypes)=>{
 		description: {
 			type: DataTypes.STRING
 		},
-		project_table: {
-			type: DataTypes.STRING,
-			allowNull: true
-		},
-		logs_table: {
-			type: DataTypes.STRING,
-			allowNull: true
-		},
 		uidPrefix : {
 			type: DataTypes.STRING,
 			allowNull: false	

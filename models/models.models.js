@@ -7,14 +7,6 @@ module.exports = (sequelize,DataTypes)=>{
 		description: {
 			type: DataTypes.STRING
 		},
-		model_table: { // deprecated
-			type: DataTypes.STRING,
-			allowNull: true
-		},
-		logs_table: { // deprecated
-			type: DataTypes.STRING,
-			allowNull: true
-		},
 		project_id: {
 			type: DataTypes.INTEGER,
 			allowNull: false	

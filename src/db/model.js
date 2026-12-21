@@ -67,52 +67,6 @@ var self = module.exports = {
 	  });
 	},
 
-	insert : async(model, model_table, logs_table)=>{
-
-		return new Promise((resolve,reject) => {
-			let obj = {
-				name : model,
-				model_table : model_table,
-				logs_table : logs_table,
-				createdAt : moment().utc().format('YYYY-MM-DD HH:mm:ss'),
-				updatedAt : moment().utc().format('YYYY-MM-DD HH:mm:ss')
-			}
-
-		    $.db.insert("models",obj)
-		    .then (rows => {
-		      return resolve(rows[0]);
-		    })
-		    .catch(error => {
-		      return reject(error);
-		    });
-		});
-  	},
-
-  	update : async(model, model_table, logs_table)=>{
-
-		return new Promise((resolve,reject) => {
-			let obj = {
-				name : model,
-				model_table : model_table,
-				logs_table : logs_table,
-				createdAt : moment().utc().format('YYYY-MM-DD HH:mm:ss'),
-				updatedAt : moment().utc().format('YYYY-MM-DD HH:mm:ss')
-			};
-
-			let filter = {
-				name : model
-			};
-
-		    $.db.update("models",obj,filter)
-		    .then (rows => {
-		      return resolve(rows[0]);
-		    })
-		    .catch(error => {
-		      return reject(error);
-		    });
-		});
-  	},
-
   	getSensorsByRef : async(modelId, ref)=>{
 		return new Promise((resolve,reject) => {
 

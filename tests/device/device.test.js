@@ -124,14 +124,11 @@ describe('Device Module', () => {
       jest.doMock(`${BASE_DIR}/projects/project1/project1.js`, () => mockProject1, { virtual: true });
       jest.doMock(`${BASE_DIR}/projects/project2/project2.js`, () => mockProject2, { virtual: true });
 
-      $.db_project.getByName.mockResolvedValue(null);
-      $.db_project.insert.mockResolvedValue();
-
       await device.init(mockConfig, mockProjects);
 
       expect($.db.connect).toHaveBeenCalledWith(mockConfig, expect.any(Function));
-      expect($.db_project.getByName).toHaveBeenCalledTimes(2);
-      expect($.db_project.insert).toHaveBeenCalledTimes(2);
+      expect(mockProject1.init).toHaveBeenCalledTimes(1);
+      expect(mockProject2.init).toHaveBeenCalledTimes(1);
     });
   });
 
