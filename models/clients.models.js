@@ -28,6 +28,10 @@ module.exports = (sequelize,DataTypes)=>{
 			//unique: true,
 			allowNull: true
 		},
+		email: {
+			type: DataTypes.STRING,
+			allowNull: true
+		},
 		name: {
 			type: DataTypes.STRING,
 			allowNull: true
